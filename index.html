@@ -27,7 +27,7 @@
     gap: 14px;
   }
 
-  /* 포토샵 원본 이미지 비율(1024 x 682)에 맞춘 정산판 컨테이너 */
+  /* 화면 표시용 정산판 컨테이너 (1024 x 682 비율 유지) */
   .board-wrapper {
     position: relative;
     width: 100%;
@@ -37,6 +37,18 @@
     border-radius: 6px;
     overflow: hidden;
     user-select: none;
+  }
+
+  /* 저장용 고정 규격 컨테이너: 아이폰 16 / 노트북 어디서 눌러도 동일 규격(1024x682)으로 캡처 */
+  .export-stage {
+    position: fixed;
+    left: -99999px;
+    top: 0;
+    width: 1024px;
+    height: 682px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: -1;
   }
 
   .board-bg {
@@ -73,6 +85,19 @@
     font-size: clamp(10.5px, 1.2vw, 13px);
   }
 
+  /* 고정 규격(1024x682) 캡처용 폰트 크기 보정 */
+  .export-stage .num-text {
+    font-size: 20px;
+  }
+
+  .export-stage .total-num {
+    font-size: 22px;
+  }
+
+  .export-stage .row2-num {
+    transform: translateY(-2.5px);
+  }
+
   /* 횟수 기입 모드일 때만 보이는 드롭다운 박스 */
   .count-select {
     display: none;
@@ -100,38 +125,46 @@
     display: inline-block;
   }
 
-  /* 지방공 하트: 사진 속 하트 이모지 정중앙을 덮는 크기와 위치 */
+  /* 지방공 하트: 원래 크기(clamp 9.5px~12.5px) 유지 + 색칠 적용 */
   .heart-unit {
     position: absolute;
     transform: translate(-50%, -50%);
     display: flex;
     flex-direction: column;
     align-items: center;
+    cursor: pointer;
     z-index: 15;
   }
 
   .heart-visual {
     width: clamp(9.5px, 1.2vw, 12.5px);
     aspect-ratio: 1 / 1;
-    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.14s ease;
   }
 
-  .heart-visual:hover {
+  .export-stage .heart-visual {
+    width: 12.5px;
+    height: 12.5px;
+  }
+
+  .heart-unit:hover .heart-visual {
     transform: scale(1.2);
   }
 
   .heart-visual svg {
     width: 100%;
     height: 100%;
+  }
+
+  .heart-visual svg path {
     fill: transparent;
     transition: fill 0.16s ease;
   }
 
-  .heart-unit.checked .heart-visual svg {
+  .heart-unit.checked .heart-visual svg path {
     fill: #E05A67;
   }
 
@@ -280,136 +313,168 @@
   <img src="psk00.png" alt="2026 PARK SEULKI ARCHIVE" class="board-bg" />
 
   <!-- 1행 숫자 위치 (/147, /1, /1, /1 슬래시 바로 왼쪽 옆) -->
-  <!-- 1. 박슬기 Total (/147 왼쪽) -->
   <div class="slot-box" style="top: 34.8%; left: 28.8%;">
     <span class="num-text total-num" id="totalDisplay"></span>
   </div>
 
-  <!-- 2. 랩퍼토리 <리메이크> (/1 왼쪽) -->
   <div class="slot-box" style="top: 34.8%; left: 43.7%;">
     <span class="num-text editable-num"></span>
     <select class="count-select" data-max="1" aria-label="리메이크 관람 횟수"></select>
   </div>
 
-  <!-- 3. 한강 웰니스 A-hope 버스킹 (/1 왼쪽 - 오른쪽 치우침 보정) -->
   <div class="slot-box" style="top: 34.8%; left: 57.0%;">
     <span class="num-text editable-num"></span>
     <select class="count-select" data-max="1" aria-label="한강 웰니스 관람 횟수"></select>
   </div>
 
-  <!-- 4. K-뮤지컬 국제마켓 <아! 경숙씨!> (/1 왼쪽 - 오른쪽 치우침 보정) -->
   <div class="slot-box" style="top: 34.8%; left: 70.5%;">
     <span class="num-text editable-num"></span>
     <select class="count-select" data-max="1" aria-label="아 경숙씨 관람 횟수"></select>
   </div>
 
-  <!-- 2행 숫자 위치 (높이를 63.6%로 내리고 슬래시 바로 왼쪽 옆 열 맞춤) -->
-  <!-- 5. 난쟁이들 인어공주 (/43 왼쪽) -->
+  <!-- 2행 숫자 위치 -->
   <div class="slot-box" style="top: 63.6%; left: 29.2%;">
     <span class="num-text editable-num row2-num"></span>
     <select class="count-select" data-max="43" aria-label="난쟁이들 관람 횟수"></select>
   </div>
 
-  <!-- 6. 청새치 그레고리오•에벌린 (/30 왼쪽) -->
   <div class="slot-box" style="top: 63.6%; left: 43.0%;">
     <span class="num-text editable-num row2-num"></span>
     <select class="count-select" data-max="30" aria-label="청새치 관람 횟수"></select>
   </div>
 
-  <!-- 7. 미드나잇 액터뮤지션 비지터 (/27 왼쪽) -->
   <div class="slot-box" style="top: 63.6%; left: 56.0%;">
     <span class="num-text editable-num row2-num"></span>
     <select class="count-select" data-max="27" aria-label="미드나잇 액터뮤지션 관람 횟수"></select>
   </div>
 
-  <!-- 8. 렛미플라이 정분 (/34 왼쪽) -->
   <div class="slot-box" style="top: 63.6%; left: 69.2%;">
     <span class="num-text editable-num row2-num"></span>
     <select class="count-select" data-max="34" aria-label="렛미플라이 관람 횟수"></select>
   </div>
 
-  <!-- 9. 2026 난쟁이들 지방 공연 하트 오버레이 -->
-  <!-- 여주 (첫 번째 하트 살짝 오른쪽으로 이동) -->
-  <div class="heart-unit" style="top: 82.0%; left: 46%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="여주 1회차">
+  <!-- 2026 난쟁이들 지방 공연 하트 오버레이 -->
+  <!-- 여주 -->
+  <div class="heart-unit" style="top: 82.0%; left: 46%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="여주 1회차">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="여주 1회차 체크" />
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="여주 1회차 체크" />
   </div>
-  <div class="heart-unit" style="top: 82.0%; left: 47.80%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="여주 2회차">
+  <div class="heart-unit" style="top: 82.0%; left: 47.80%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="여주 2회차">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="여주 2회차 체크" />
-  </div>
-
-  <!-- 제천 (첫 번째 하트 살짝 오른쪽으로 이동) -->
-  <div class="heart-unit" style="top: 82.0%; left: 56.85%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="제천 1회차">
-      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="제천 1회차 체크" />
-  </div>
-  <div class="heart-unit" style="top: 82.0%; left: 58.7%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="제천 2회차">
-      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="제천 2회차 체크" />
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="여주 2회차 체크" />
   </div>
 
-  <!-- 군포 (제천과의 간격을 더 띄워서 정렬) -->
-  <div class="heart-unit" style="top: 82.0%; left: 69.40%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="군포 1회차">
+  <!-- 제천 -->
+  <div class="heart-unit" style="top: 82.0%; left: 56.85%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="제천 1회차">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="군포 1회차 체크" />
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="제천 1회차 체크" />
   </div>
-  <div class="heart-unit" style="top: 82.0%; left: 71%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="군포 2회차">
+  <div class="heart-unit" style="top: 82.0%; left: 58.7%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="제천 2회차">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="군포 2회차 체크" />
-  </div>
-
-  <!-- 울산 (군포와의 간격을 더 띄워서 정렬) -->
-  <div class="heart-unit" style="top: 82.0%; left: 80.8%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="울산 1회차">
-      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="울산 1회차 체크" />
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="제천 2회차 체크" />
   </div>
 
-  <!-- 광주 (첫 번째 하트만 살짝 오른쪽으로 이동, 2·3번째 유지) -->
-  <div class="heart-unit" style="top: 82.0%; left: 89.55%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="광주 1회차">
+  <!-- 군포 -->
+  <div class="heart-unit" style="top: 82.0%; left: 69.40%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="군포 1회차">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="광주 1회차 체크" />
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="군포 1회차 체크" />
   </div>
-  <div class="heart-unit" style="top: 82.0%; left: 91.3%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="광주 2회차">
+  <div class="heart-unit" style="top: 82.0%; left: 71%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="군포 2회차">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="광주 2회차 체크" />
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="군포 2회차 체크" />
   </div>
-  <div class="heart-unit" style="top: 82.0%; left: 93.00%;">
-    <div class="heart-visual" onclick="toggleHeartUnit(this.parentElement)" title="광주 3회차">
+
+  <!-- 울산 -->
+  <div class="heart-unit" style="top: 82.0%; left: 80.8%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="울산 1회차">
       <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <input type="checkbox" class="heart-checkbox" onchange="syncHeartFromCheckbox(this)" aria-label="광주 3회차 체크" />
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="울산 1회차 체크" />
   </div>
+
+  <!-- 광주 -->
+  <div class="heart-unit" style="top: 82.0%; left: 89.55%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="광주 1회차">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="광주 1회차 체크" />
+  </div>
+  <div class="heart-unit" style="top: 82.0%; left: 91.3%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="광주 2회차">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="광주 2회차 체크" />
+  </div>
+  <div class="heart-unit" style="top: 82.0%; left: 93.00%;" onclick="toggleHeartUnit(this)">
+    <div class="heart-visual" title="광주 3회차">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+    <input type="checkbox" class="heart-checkbox" onclick="event.stopPropagation()" onchange="syncHeartFromCheckbox(this)" aria-label="광주 3회차 체크" />
+  </div>
+</div>
+
+<!-- 기기 독립적(1024x682) 고정 캡처용 스테이지 -->
+<div class="export-stage" id="exportStage" aria-hidden="true">
+  <img src="psk00.png" alt="" class="board-bg" />
+
+  <div class="slot-box" style="top: 34.8%; left: 28.8%;">
+    <span class="num-text total-num" data-mirror="total"></span>
+  </div>
+  <div class="slot-box" style="top: 34.8%; left: 43.7%;">
+    <span class="num-text" data-mirror-idx="0"></span>
+  </div>
+  <div class="slot-box" style="top: 34.8%; left: 57.0%;">
+    <span class="num-text" data-mirror-idx="1"></span>
+  </div>
+  <div class="slot-box" style="top: 34.8%; left: 70.5%;">
+    <span class="num-text" data-mirror-idx="2"></span>
+  </div>
+
+  <div class="slot-box" style="top: 63.6%; left: 29.2%;">
+    <span class="num-text row2-num" data-mirror-idx="3"></span>
+  </div>
+  <div class="slot-box" style="top: 63.6%; left: 43.0%;">
+    <span class="num-text row2-num" data-mirror-idx="4"></span>
+  </div>
+  <div class="slot-box" style="top: 63.6%; left: 56.0%;">
+    <span class="num-text row2-num" data-mirror-idx="5"></span>
+  </div>
+  <div class="slot-box" style="top: 63.6%; left: 69.2%;">
+    <span class="num-text row2-num" data-mirror-idx="6"></span>
+  </div>
+
+  <!-- 캡처용 하트 10개 -->
+  <div class="heart-unit" data-heart-idx="0" style="top: 82.0%; left: 46%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="1" style="top: 82.0%; left: 47.80%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="2" style="top: 82.0%; left: 56.85%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="3" style="top: 82.0%; left: 58.7%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="4" style="top: 82.0%; left: 69.40%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="5" style="top: 82.0%; left: 71%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="6" style="top: 82.0%; left: 80.8%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="7" style="top: 82.0%; left: 89.55%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="8" style="top: 82.0%; left: 91.3%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
+  <div class="heart-unit" data-heart-idx="9" style="top: 82.0%; left: 93.00%;"><div class="heart-visual"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div></div>
 </div>
 
 <!-- 하단 버튼: 좌측 통기타(횟수 기입) / 우측 편지(이미지 저장 - muto) -->
 <div class="bottom-action-bar">
   <button type="button" class="icon-btn-wrap" id="entryToggleBtn" onclick="toggleEditMode()" aria-label="횟수 기입">
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- 통기타 헤드 & 넥 -->
       <path class="guitar-body" d="M29 6 L35 6 L34 12 L30 12 Z" />
       <rect class="guitar-body" x="30.2" y="12" width="3.6" height="17" rx="1" />
-      <!-- 통기타 바디 -->
       <path class="guitar-body" d="M32 28 C25.5 28, 22.5 33, 25.5 37.5 C27.2 40, 26 42.2, 23 45 C19.2 48.6, 21.2 57.5, 32 57.5 C42.8 57.5, 44.8 48.6, 41 45 C38 42.2, 36.8 40, 38.5 37.5 C41.5 33, 38.5 28, 32 28 Z" />
-      <!-- 사운드홀 & 브릿지 -->
       <circle class="guitar-hole" cx="32" cy="41.5" r="3.4" stroke="#24292F" stroke-width="1.8" fill="none" />
       <line class="guitar-detail" x1="28.5" y1="50" x2="35.5" y2="50" stroke="#24292F" stroke-width="2" stroke-linecap="round" />
     </svg>
@@ -418,9 +483,7 @@
 
   <button type="button" class="icon-btn-wrap muto-btn" onclick="saveAsTodayPng()" aria-label="muto 이미지 저장">
     <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- 편지 봉투 외곽 -->
       <rect class="envelope-body" x="8" y="15" width="48" height="34" rx="4" />
-      <!-- 편지 봉투 접힌 선 -->
       <path class="envelope-body" d="M9.5 16.5 L32 33.5 L54.5 16.5" fill="none" stroke="#24292F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
       <path d="M9.5 47.5 L25 32.5 M54.5 47.5 L39 32.5" stroke="#24292F" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
     </svg>
@@ -437,9 +500,10 @@
 
 <script>
   const captureArea = document.getElementById('captureArea');
+  const exportStage = document.getElementById('exportStage');
   const entryToggleBtn = document.getElementById('entryToggleBtn');
   const entryBtnLabel = document.getElementById('entryBtnLabel');
-  const selects = document.querySelectorAll('.count-select');
+  const selects = Array.from(captureArea.querySelectorAll('.count-select'));
   const totalDisplay = document.getElementById('totalDisplay');
 
   selects.forEach(select => {
@@ -487,20 +551,37 @@
     selects.forEach(select => {
       filmoSum += parseInt(select.value, 10) || 0;
     });
-    const checkedHearts = document.querySelectorAll('.heart-unit.checked').length;
+    const checkedHearts = captureArea.querySelectorAll('.heart-unit.checked').length;
     const grandTotal = filmoSum + checkedHearts;
     totalDisplay.textContent = grandTotal > 0 ? grandTotal : '';
   }
 
-  async function saveAsTodayPng() {
-    const wasEditing = captureArea.classList.contains('edit-mode');
-    if (wasEditing) {
-      captureArea.classList.remove('edit-mode');
-    }
+  function syncExportStage() {
+    exportStage.querySelector('[data-mirror="total"]').textContent = totalDisplay.textContent;
 
+    selects.forEach((select, idx) => {
+      const val = parseInt(select.value, 10) || 0;
+      const mirrorEl = exportStage.querySelector(`[data-mirror-idx="${idx}"]`);
+      if (mirrorEl) {
+        mirrorEl.textContent = val > 0 ? val : '';
+      }
+    });
+
+    const sourceHearts = Array.from(captureArea.querySelectorAll('.heart-unit'));
+    sourceHearts.forEach((heart, idx) => {
+      const exportHeart = exportStage.querySelector(`.heart-unit[data-heart-idx="${idx}"]`);
+      if (exportHeart) {
+        exportHeart.classList.toggle('checked', heart.classList.contains('checked'));
+      }
+    });
+  }
+
+  async function saveAsTodayPng() {
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
+
+    syncExportStage();
 
     const now = new Date();
     const yyyy = now.getFullYear();
@@ -509,29 +590,37 @@
     const fileName = `${yyyy}-${mm}-${dd}.png`;
 
     try {
-      const canvas = await html2canvas(captureArea, {
-        scale: 4,
+      const canvas = await html2canvas(exportStage, {
+        width: 1024,
+        height: 682,
+        scale: 2,
         useCORS: true,
         allowTaint: true,
         backgroundColor: null,
-        logging: false,
-        onclone: (clonedDoc) => {
-          // 이미지 저장 시 두 번째 줄 필모 숫자만 위로 미세 이동
-          clonedDoc.querySelectorAll('.row2-num').forEach(el => {
-            el.style.transform = 'translateY(-1.4px)';
-          });
-        }
+        logging: false
       });
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = canvas.toDataURL('image/png', 1.0);
-      link.click();
-    } catch (e) {
-      alert('로컬 폴더에서 직접 연 경우 브라우저 보안 정책에 의해 자동 저장이 차단될 수 있습니다. VS Code Live Server 등 로컬 서버로 실행해 주세요.');
-    } finally {
-      if (wasEditing) {
-        captureArea.classList.add('edit-mode');
+
+      const dataUrl = canvas.toDataURL('image/png', 1.0);
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isIOS) {
+        const win = window.open();
+        if (win) {
+          win.document.write(`<title>${fileName}</title><body style="margin:0;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${dataUrl}" style="max-width:100%;height:auto;" alt="${fileName}"/></body>`);
+        } else {
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = dataUrl;
+          link.click();
+        }
+      } else {
+        const link = document.createElement('a');
+        link.download = fileName;
+        link.href = dataUrl;
+        link.click();
       }
+    } catch (e) {
+      alert('이미지 저장 중 오류가 발생했습니다. 로컬 서버(Live Server 등) 또는 배포된 웹페이지에서 다시 시도해 주세요.');
     }
   }
 </script>
